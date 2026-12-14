@@ -80,7 +80,39 @@ void openCell(int board[SIZE][SIZE], int visible[SIZE][SIZE], int r, int c, int&
   }
 }
 
+void placeMines(int board[SIZE][SIZE], int safeRow, int safeCol) {
+  srand(time(0));
+  int placed = 0;
+  while (placed < MINES) {
+    int r = rand() % SIZE;
+    int c = rand() % SIZE;
+    if (board[r][c] != -1 && !(r == safeRow && c == safeCol)) {
+      board[r][c] = -1;
+      placed++;
+    }
+  }
+
+    for (int row = 0; row < SIZE; row++) {
+      for (int col = 0; col < SIZE; col++) {
+        if (board[row][col] == -1) continue;
+        int count = 0;
+        for (int dr = -1; dr <= 1; dr++) {
+          for (int dc = -1; dc <= 1; dc++) {
+            int nr = row + dr;
+            int nc = col + dc;
+            if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] == -1) {
+              count++;
+            }
+          }
+        }
+        board[row][col] = count;
+      }
+    }
+}
+
 int main() {
+  int openedCount = 0;
+  bool minesPlaced = false;
   int board[SIZE][SIZE];
   int visible[SIZE][SIZE];
   initBoard(board, visible);
@@ -97,6 +129,10 @@ int main() {
 
     if (cmd == 'o') {
       if (visible[r][c] == 0) {
+        if (!minesPlaced) { // 
+          placeMines(board, r, c);
+          minesPlaced = true;
+        }
         if (board[r][c] == -1) {
           visible[r][c] = 1;
           printBoard(board, visible);
