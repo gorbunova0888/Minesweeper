@@ -66,19 +66,35 @@ int main() {
   int board[SIZE][SIZE];
   int visible[SIZE][SIZE];
   initBoard(board, visible);
+  int openedCount = 0;
 
   while (true) {
     printBoard(board, visible);
-    cout << "Enter row and col: ";
+    cout << "Enter command (o - open, f - flag), row, col: ";
+    char cmd;
     int r, c;
-    cin >> r >> c;
-    if (r >= 0 && r < SIZE && c >= 0 && c < SIZE) {
-      visible[r][c] = 1;
-      if (board[r][c] == -1) {
-        printBoard(board, visible);
-        cout << "Game Over! You hit a mine.\n";
-        break;
+    cin >> cmd >> r >> c;
+
+    if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) continue;
+
+    if (cmd == 'o') {
+      if (visible[r][c] == 0) {
+        visible[r][c] = 1;
+        if (board[r][c] == -1) {
+          printBoard(board, visible);
+          cout << "Game Over! You hit a mine.\n";
+          break;
+        }
+        openedCount++;
+        if (openedCount == SIZE * SIZE - MINES) {
+          printBoard(board, visible);
+          cout << "You win!\n";
+          break;
+        }
       }
+    } else if (cmd == 'f') {
+      if (visible[r][c] == 0) visible[r][c] = 2;
+      else if (visible[r][c] == 2) visible[r][c] = 0;
     }
   }
   return 0;
