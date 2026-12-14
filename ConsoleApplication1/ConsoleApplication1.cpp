@@ -62,6 +62,24 @@ void printBoard(int board[SIZE][SIZE], int visible[SIZE][SIZE]) {
   }
 }
 
+void openCell(int board[SIZE][SIZE], int visible[SIZE][SIZE], int r, int c, int& openedCount) {
+  if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return;
+  if (visible[r][c] != 0) return;
+  if (board[r][c] == -1) return;
+
+  visible[r][c] = 1;
+  openedCount++;
+
+  if (board[r][c] == 0) {
+    for (int dr = -1; dr <= 1; dr++) {
+      for (int dc = -1; dc <= 1; dc++) {
+        if (dr == 0 && dc == 0) continue;
+        openCell(board, visible, r + dr, c + dc, openedCount);
+      }
+    }
+  }
+}
+
 int main() {
   int board[SIZE][SIZE];
   int visible[SIZE][SIZE];
@@ -79,13 +97,13 @@ int main() {
 
     if (cmd == 'o') {
       if (visible[r][c] == 0) {
-        visible[r][c] = 1;
         if (board[r][c] == -1) {
+          visible[r][c] = 1;
           printBoard(board, visible);
           cout << "Game Over! You hit a mine.\n";
           break;
         }
-        openedCount++;
+        openCell(board, visible, r, c, openedCount);
         if (openedCount == SIZE * SIZE - MINES) {
           printBoard(board, visible);
           cout << "You win!\n";
